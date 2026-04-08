@@ -1,1 +1,1 @@
-# sTense
+# tSense
