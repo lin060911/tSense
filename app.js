@@ -265,6 +265,12 @@ function showResult(err, absErr, errPct, user, actual) {
         startTestBtn.focus();
     }
 
+    function errPctOf(r) {
+        if (typeof r.errorPct === 'number' && isFinite(r.errorPct)) return r.errorPct;
+        var abs = Math.abs(r.error != null ? r.error : (r.absError || 0));
+        return r.target ? (abs / r.target) * 100 : 0;
+    }
+
     function fmtDate(ts) {
         var d = new Date(ts);
         var p = function (n) { return n < 10 ? '0' + n : n; };
@@ -291,11 +297,12 @@ function showResult(err, absErr, errPct, user, actual) {
                     '<span class="hi-date">' + fmtDate(r.ts) + '</span>';
                 historyList.appendChild(li);
             }
-            if (best === null || r.absError < best) best = r.absError;
-            sum += r.absError;
+            var pct = errPctOf(r);
+            if (best === null || pct < best) best = pct;
+            sum += pct;
         });
-        statBest.textContent = best + 'ms';
-        statAvg.textContent = Math.round(sum / history.length) + 'ms';
+        statBest.textContent = best.toFixed(1) + '%';
+        statAvg.textContent = (sum / history.length).toFixed(1) + '%';
     }
 
     function drawTrend() {
